@@ -1,0 +1,109 @@
+{% extends 'core/base.html' %}
+{% block title %}DAO Dashboard – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header { background:linear-gradient(135deg,#3b0764,#6d28d9); padding:2rem 0; }
+.dash-header h1 { color:white; font-size:1.6rem; }
+.dash-header p { color:#ddd6fe; margin-top:4px; }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+.s-card { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:1.4rem 1.5rem; }
+.s-label { color:#64748b; font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.s-val { font-family:'Sora',sans-serif; font-size:2rem; font-weight:700; margin-top:4px; }
+.vote-bar { height:10px; background:#e2e8f0; border-radius:100px; overflow:hidden; display:flex; }
+.vote-yes { background:#10b981; }
+.vote-no { background:#ef4444; }
+.proposal-card { border:1px solid #e2e8f0; border-radius:14px; padding:1.5rem; margin-bottom:1rem; transition:all 0.2s; }
+.proposal-card:hover { border-color:#8b5cf6; box-shadow:0 4px 16px rgba(139,92,246,0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1>🗳️ DAO Governance Dashboard</h1>
+    <p>Vote on proposals and participate in community governance</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="stats-row">
+    <div class="s-card">
+      <div class="s-label">Active Proposals</div>
+      <div class="s-val" style="color:#8b5cf6;">{{ active_proposals.count }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">My Votes Cast</div>
+      <div class="s-val" style="color:#0ea5e9;">{{ my_votes.count }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Proposals Passed</div>
+      <div class="s-val" style="color:#10b981;">{{ passed_proposals }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">🗳️ Active Voting Proposals</div>
+    {% for proposal in active_proposals %}
+    <div class="proposal-card">
+      <div style="display:flex; align-items:start; justify-content:space-between; gap:1.5rem;">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="font-weight:700; font-size:1rem;">{{ proposal.title }}</span>
+            <span class="badge badge-purple">Active</span>
+          </div>
+          <div style="color:#64748b; font-size:0.88rem; line-height:1.5; margin-bottom:1rem;">{{ proposal.description|truncatechars:180 }}</div>
+          {% if proposal.project %}<div style="font-size:0.82rem; color:#94a3b8; margin-bottom:1rem;">📋 Related Project: {{ proposal.project.title }}</div>{% endif %}
+          <div style="margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+              <span style="color:#10b981; font-weight:600;">✓ Yes: {{ proposal.votes_yes }} ({{ proposal.yes_percent }}%)</span>
+              <span style="color:#ef4444; font-weight:600;">✗ No: {{ proposal.votes_no }}</span>
+            </div>
+            <div class="vote-bar">
+              <div class="vote-yes" style="width:{{ proposal.yes_percent }}%"></div>
+              <div class="vote-no" style="width:{{ proposal.total_votes|default:1|add:0 }}%;flex:1;"></div>
+            </div>
+          </div>
+          <div style="font-size:0.8rem; color:#94a3b8;">Total votes: {{ proposal.total_votes }} · Expires: {{ proposal.expires_at|date:"d M Y" }}</div>
+        </div>
+        <div style="flex-shrink:0;">
+          {% with my_votes as voted_list %}
+          {% if proposal.id in voted_list.values_list %}
+            <span class="badge badge-green">✓ Voted</span>
+          {% else %}
+          <form method="POST" action="{% url 'vote_proposal' proposal.pk %}" style="display:flex; flex-direction:column; gap:8px;">
+            {% csrf_token %}
+            <button name="vote_choice" value="yes" class="btn btn-green" style="width:120px; justify-content:center;">✓ Approve</button>
+            <button name="vote_choice" value="no" class="btn btn-danger" style="width:120px; justify-content:center;">✗ Reject</button>
+          </form>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <div class="icon">🗳️</div>
+      <p>No active proposals at the moment. Check back soon!</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if my_votes %}
+  <div class="card" style="margin-top:1.5rem;">
+    <div class="section-title">📜 My Voting History</div>
+    {% for vote in my_votes %}
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+      <div style="font-size:0.9rem; font-weight:500;">{{ vote.proposal.title|truncatechars:60 }}</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge {% if vote.vote_choice == 'yes' %}badge-green{% else %}badge-red{% endif %}">
+          {% if vote.vote_choice == 'yes' %}✓ Approved{% else %}✗ Rejected{% endif %}
+        </span>
+        <span style="color:#94a3b8; font-size:0.78rem;">{{ vote.voted_at|date:"d M" }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

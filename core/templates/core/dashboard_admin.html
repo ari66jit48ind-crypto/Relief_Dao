@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header { background:linear-gradient(135deg,#1e0014,#7f1d1d); padding:2rem 0; }
+.dash-header h1 { color:white; font-size:1.6rem; }
+.dash-header p { color:#fecaca; margin-top:4px; }
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+.s-card { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:1.4rem 1.5rem; }
+.s-label { color:#64748b; font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.s-val { font-family:'Sora',sans-serif; font-size:2rem; font-weight:700; margin-top:4px; }
+.admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <h1>⚙️ Admin Control Panel</h1>
+        <p>Manage the entire ReliefDAO platform</p>
+      </div>
+      <a href="/admin/" class="btn btn-danger">Django Admin Panel →</a>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="stats-row">
+    <div class="s-card">
+      <div class="s-label">Total Users</div>
+      <div class="s-val" style="color:#0ea5e9;">{{ total_users }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Total Projects</div>
+      <div class="s-val" style="color:#10b981;">{{ total_projects }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Total Raised</div>
+      <div class="s-val" style="color:#8b5cf6;">₹{{ total_raised }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Pending NGOs</div>
+      <div class="s-val" style="color:#f59e0b;">{{ pending_ngos }}</div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <!-- Projects -->
+    <div class="card">
+      <div class="section-title">📋 Recent Projects</div>
+      {% for project in all_projects %}
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:0.88rem;">{{ project.title|truncatechars:40 }}</div>
+          <div style="color:#94a3b8; font-size:0.78rem;">{{ project.created_by.username }} · {{ project.get_status_display }}</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge {% if project.status == 'active' %}badge-green{% elif project.status == 'pending' %}badge-yellow{% else %}badge-gray{% endif %}">
+            {{ project.get_status_display }}
+          </span>
+          {% if project.status == 'pending' %}
+          <form method="POST" action="{% url 'approve_project' project.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-green btn-sm">✓ Approve</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+        <div class="empty-state"><p>No projects yet.</p></div>
+      {% endfor %}
+    </div>
+
+    <!-- Transactions -->
+    <div class="card">
+      <div class="section-title">💸 Recent Transactions</div>
+      {% for tx in recent_transactions %}
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+        <div>
+          <div style="font-weight:600; font-size:0.88rem;">{{ tx.tx_type|title }}</div>
+          <div style="color:#94a3b8; font-size:0.78rem;">{{ tx.from_user.username }} → {{ tx.to_project.title|truncatechars:25 }}</div>
+          <div style="color:#94a3b8; font-size:0.75rem;">{{ tx.created_at|date:"d M Y H:i" }}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700; color:#10b981;">₹{{ tx.amount }}</div>
+          <span class="badge badge-green" style="font-size:0.72rem;">{{ tx.status }}</span>
+        </div>
+      </div>
+      {% empty %}
+        <div class="empty-state"><p>No transactions yet.</p></div>
+      {% endfor %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="section-title">⚡ Quick Admin Actions</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;">
+        <a href="/admin/core/disasterproject/" class="btn btn-outline" style="justify-content:center; flex-direction:column; height:80px; gap:6px;">
+          <span style="font-size:1.5rem;">📋</span>
+          <span>Manage Projects</span>
+        </a>
+        <a href="/admin/auth/user/" class="btn btn-outline" style="justify-content:center; flex-direction:column; height:80px; gap:6px;">
+          <span style="font-size:1.5rem;">👥</span>
+          <span>Manage Users</span>
+        </a>
+        <a href="/admin/core/votingproposal/" class="btn btn-outline" style="justify-content:center; flex-direction:column; height:80px; gap:6px;">
+          <span style="font-size:1.5rem;">🗳️</span>
+          <span>Proposals</span>
+        </a>
+        <a href="/admin/core/proofdocument/" class="btn btn-outline" style="justify-content:center; flex-direction:column; height:80px; gap:6px; position:relative;">
+          <span style="font-size:1.5rem;">📄</span>
+          <span>Review Proofs</span>
+          {% if all_proofs > 0 %}<span style="position:absolute; top:8px; right:8px; background:#ef4444; color:white; border-radius:100px; padding:2px 7px; font-size:0.72rem;">{{ all_proofs }}</span>{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}ReliefDAO – Transparent Blockchain Disaster Relief{% endblock %}
+
+{% block extra_css %}
+<style>
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 50%, #0f172a 100%);
+  padding: 5rem 0 4rem; overflow: hidden; position: relative;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(14,165,233,0.15) 0%, transparent 70%);
+}
+.hero-inner { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.3);
+  color: #7dd3fc; padding: 6px 16px; border-radius: 100px; font-size: 0.82rem; font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+.hero-badge .dot { width: 8px; height: 8px; background: #0ea5e9; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); color: white; line-height: 1.15; font-weight: 700; max-width: 700px; }
+.hero h1 span { color: #38bdf8; }
+.hero p { color: #94a3b8; font-size: 1.1rem; max-width: 560px; margin: 1.25rem 0 2rem; line-height: 1.7; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+.hero-visual { display: flex; flex-direction: column; gap: 12px; }
+.hero-card {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 1.2rem 1.4rem; backdrop-filter: blur(12px);
+  animation: floatIn 0.6s ease forwards; opacity: 0; transform: translateY(20px);
+}
+.hero-card:nth-child(1) { animation-delay: 0.2s; }
+.hero-card:nth-child(2) { animation-delay: 0.4s; }
+.hero-card:nth-child(3) { animation-delay: 0.6s; }
+@keyframes floatIn { to { opacity:1; transform:translateY(0); } }
+.hero-card .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.hero-card .card-title { color: #e2e8f0; font-weight: 600; font-size: 0.88rem; }
+.hero-card .card-amount { color: #38bdf8; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; }
+.mini-progress { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+.mini-progress-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #10b981); border-radius: 100px; }
+
+/* STATS BAND */
+.stats-band { background: white; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 2.5rem 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+.stat-item { text-align: center; padding: 0 2rem; border-right: 1px solid #e2e8f0; }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-family: 'Sora', sans-serif; font-size: 2.2rem; font-weight: 700; color: #0ea5e9; }
+.stat-lbl { color: #64748b; font-size: 0.85rem; margin-top: 4px; }
+
+/* HOW IT WORKS */
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.step-card {
+  background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.75rem 1.5rem;
+  position: relative; transition: all 0.25s;
+}
+.step-card:hover { border-color: #0ea5e9; box-shadow: 0 8px 30px rgba(14,165,233,0.12); transform: translateY(-4px); }
+.step-num {
+  width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: white; font-weight: 700; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1rem;
+}
+.step-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.step-card h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+.step-card p { color: #64748b; font-size: 0.88rem; line-height: 1.6; }
+
+/* ROLES */
+.roles-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+.role-card {
+  background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.5rem 1rem;
+  text-align: center; cursor: pointer; transition: all 0.25s; text-decoration: none; color: var(--text);
+}
+.role-card:hover { transform: translateY(-4px); }
+.role-card.donor:hover { border-color: #3b82f6; }
+.role-card.ngo:hover { border-color: #10b981; }
+.role-card.validator:hover { border-color: #f59e0b; }
+.role-card.community:hover { border-color: #8b5cf6; }
+.role-card.admin:hover { border-color: #ef4444; }
+.role-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.role-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+.role-desc { font-size: 0.8rem; color: #64748b; line-height: 1.5; }
+
+/* PROJECTS GRID */
+.projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.project-card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; transition: all 0.25s; text-decoration: none; color: inherit; display: block; }
+.project-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.1); transform: translateY(-4px); }
+.project-img { height: 160px; background: linear-gradient(135deg, #0c4a6e, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+.project-body { padding: 1.25rem; }
+.project-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3; }
+.project-loc { color: #64748b; font-size: 0.82rem; margin-bottom: 1rem; }
+.project-progress-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.4rem; }
+.project-raised { font-weight: 700; color: #0ea5e9; }
+.project-target { color: #94a3b8; }
+
+/* SECTION TITLES */
+.section-header { text-align: center; margin-bottom: 3rem; }
+.section-header h2 { font-size: 2.2rem; font-weight: 700; color: #0f172a; }
+.section-header p { color: #64748b; margin-top: 0.75rem; max-width: 560px; margin-left: auto; margin-right: auto; }
+.section-tag { display: inline-block; background: #eff6ff; color: #0ea5e9; font-size: 0.8rem; font-weight: 700; padding: 4px 14px; border-radius: 100px; margin-bottom: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* CTA */
+.cta-section { background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%); padding: 5rem 0; text-align: center; border-radius: 24px; margin: 0 2rem; }
+.cta-section h2 { color: white; font-size: 2.4rem; margin-bottom: 1rem; }
+.cta-section p { color: #94a3b8; font-size: 1.05rem; max-width: 500px; margin: 0 auto 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge">
+          <div class="dot"></div>
+          Blockchain-Powered · Transparent · Verified
+        </div>
+        <h1>Disaster Relief You Can <span>Actually Trust</span></h1>
+        <p>ReliefDAO uses blockchain, AI verification, and community governance to ensure every donated rupee reaches real disaster victims — with full transparency.</p>
+        <div class="hero-actions">
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">🚀 Get Started Free</a>
+          <a href="{% url 'project_list' %}" class="btn btn-outline btn-lg" style="color:white; border-color:rgba(255,255,255,0.3);">View Active Projects</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="card-head">
+            <span class="card-title">🌊 Kerala Flood Relief 2024</span>
+            <span class="card-amount">₹8,42,000</span>
+          </div>
+          <div class="mini-progress"><div class="mini-progress-fill" style="width:78%"></div></div>
+          <div style="display:flex; justify-content:space-between; margin-top:6px;">
+            <span style="color:#94a3b8; font-size:0.78rem;">78% funded</span>
+            <span style="color:#10b981; font-size:0.78rem; font-weight:600;">✓ AI Verified</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="card-head">
+            <span class="card-title">🗳 Latest DAO Vote</span>
+            <span style="color:#10b981; font-size:0.82rem; font-weight:600;">PASSED ✓</span>
+          </div>
+          <p style="color:#94a3b8; font-size:0.82rem;">Release ₹2L Milestone 2 funds for Odisha project</p>
+          <div style="display:flex; gap:12px; margin-top:10px;">
+            <span style="color:#10b981; font-size:0.82rem;">✓ Yes: 847</span>
+            <span style="color:#ef4444; font-size:0.82rem;">✗ No: 123</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="card-head">
+            <span class="card-title">🔐 Blockchain Tx</span>
+            <span style="background:#dcfce7; color:#166534; padding:3px 10px; border-radius:100px; font-size:0.75rem; font-weight:600;">Confirmed</span>
+          </div>
+          <p style="color:#94a3b8; font-size:0.78rem; font-family:monospace;">0x8f2a...9d4c → Relief Wallet · ₹5,000</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-num">₹{{ stats.total_raised|floatformat:0 }}</div>
+      <div class="stat-lbl">Total Raised</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ stats.projects }}</div>
+      <div class="stat-lbl">Active Projects</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ stats.donors }}</div>
+      <div class="stat-lbl">Registered Donors</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">{{ stats.beneficiaries }}</div>
+      <div class="stat-lbl">Beneficiaries Helped</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="background:white;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">How It Works</div>
+      <h2>Simple for Everyone</h2>
+      <p>From donation to verified impact — every step is transparent and on-chain</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">💰</div>
+        <h3>Donors Fund Projects</h3>
+        <p>Donors browse verified disaster projects and contribute via UPI or crypto wallet.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">📸</div>
+        <h3>NGOs Upload Proof</h3>
+        <p>Relief workers upload photos, GPS data, and documents to IPFS as tamper-proof evidence.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">🤖</div>
+        <h3>AI + Validators Check</h3>
+        <p>AI detects fake images. Human validators cross-verify location and metadata.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon">🗳️</div>
+        <h3>DAO Votes & Releases Funds</h3>
+        <p>Community votes on milestone completion. Smart contract releases funds only on approval.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="section" style="background:var(--bg);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Join The Platform</div>
+      <h2>Choose Your Role</h2>
+      <p>ReliefDAO has a dedicated dashboard for every participant in the relief ecosystem</p>
+    </div>
+    <div class="roles-grid">
+      <a href="{% url 'register' %}" class="role-card donor">
+        <div class="role-emoji">💙</div>
+        <div class="role-name">Donor</div>
+        <div class="role-desc">Fund disaster projects, track impact, vote on proposals</div>
+        <div style="margin-top:1rem;"><span class="badge badge-blue">Start Donating</span></div>
+      </a>
+      <a href="{% url 'register' %}" class="role-card ngo">
+        <div class="role-emoji">🤝</div>
+        <div class="role-name">NGO Worker</div>
+        <div class="role-desc">Create projects, upload proof, manage milestones</div>
+        <div style="margin-top:1rem;"><span class="badge badge-green">Register NGO</span></div>
+      </a>
+      <a href="{% url 'register' %}" class="role-card validator">
+        <div class="role-emoji">🔍</div>
+        <div class="role-name">Validator</div>
+        <div class="role-desc">Review proof documents, detect fraud, earn trust</div>
+        <div style="margin-top:1rem;"><span class="badge badge-yellow">Apply Now</span></div>
+      </a>
+      <a href="{% url 'register' %}" class="role-card community">
+        <div class="role-emoji">🗳️</div>
+        <div class="role-name">DAO Member</div>
+        <div class="role-desc">Vote on proposals, participate in governance</div>
+        <div style="margin-top:1rem;"><span class="badge badge-purple">Join DAO</span></div>
+      </a>
+      <a href="/admin/" class="role-card admin">
+        <div class="role-emoji">⚙️</div>
+        <div class="role-name">Admin</div>
+        <div class="role-desc">Verify NGOs, manage platform, monitor all transactions</div>
+        <div style="margin-top:1rem;"><span class="badge badge-red">Admin Panel</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVE PROJECTS -->
+{% if projects %}
+<section class="section" style="background:white;">
+  <div class="container">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem;">
+      <div>
+        <div class="section-tag" style="text-align:left; display:inline-block;">Live Now</div>
+        <h2 style="font-size:1.8rem; margin-top:0.4rem;">Active Relief Projects</h2>
+      </div>
+      <a href="{% url 'project_list' %}" class="btn btn-outline">View All Projects →</a>
+    </div>
+    <div class="projects-grid">
+      {% for project in projects %}
+      <a href="{% url 'project_detail' project.pk %}" class="project-card">
+        <div class="project-img">
+          {% if project.category == 'flood' %}🌊
+          {% elif project.category == 'earthquake' %}🏔️
+          {% elif project.category == 'cyclone' %}🌀
+          {% elif project.category == 'fire' %}🔥
+          {% elif project.category == 'drought' %}☀️
+          {% else %}🌍{% endif %}
+        </div>
+        <div class="project-body">
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <span class="badge badge-blue">{{ project.get_category_display }}</span>
+            <span class="badge badge-green">{{ project.get_status_display }}</span>
+          </div>
+          <div class="project-title">{{ project.title }}</div>
+          <div class="project-loc">📍 {{ project.location }}</div>
+          <div class="project-progress-label">
+            <span class="project-raised">₹{{ project.raised_amount }}</span>
+            <span class="project-target">of ₹{{ project.target_amount }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:{{ project.progress_percent }}%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.8rem; color:#94a3b8;">
+            <span>{{ project.progress_percent }}% funded</span>
+            <span>👥 {{ project.beneficiaries }} beneficiaries</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section">
+  <div class="cta-section">
+    <h2>Ready to Make Real Impact?</h2>
+    <p>Join thousands of donors, NGOs, and validators building a more transparent relief system.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="{% url 'register' %}" class="btn btn-primary btn-lg">🚀 Create Free Account</a>
+      <a href="{% url 'project_list' %}" class="btn btn-lg" style="background:rgba(255,255,255,0.1); color:white; border:1.5px solid rgba(255,255,255,0.2);">Browse Projects</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

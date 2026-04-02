@@ -1,0 +1,176 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ project.title }} – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.project-hero { background:linear-gradient(135deg,#0f172a,#0c4a6e); padding:3rem 0; }
+.detail-grid { display:grid; grid-template-columns:2fr 1fr; gap:2rem; align-items:start; margin-top:2rem; }
+.donate-card { background:white; border:2px solid #0ea5e9; border-radius:20px; padding:1.75rem; position:sticky; top:80px; }
+.milestone-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9; }
+.milestone-item:last-child { border-bottom:none; }
+.m-dot { width:20px; height:20px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:700; }
+.m-dot.done { background:#10b981; color:white; }
+.m-dot.pending { background:#e2e8f0; color:#94a3b8; }
+.proof-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.proof-item { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:1rem; font-size:0.85rem; }
+.amount-btn { background:#f0f9ff; border:2px solid #e2e8f0; border-radius:10px; padding:10px; cursor:pointer; font-weight:600; text-align:center; transition:all 0.2s; font-family:inherit; width:100%; }
+.amount-btn:hover, .amount-btn.active { background:#0ea5e9; border-color:#0ea5e9; color:white; }
+</style>
+<script>
+function setAmount(val) {
+  document.getElementById('amount-input').value = val;
+  document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="project-hero">
+  <div class="container">
+    <div style="display:flex; gap:8px; margin-bottom:1rem; flex-wrap:wrap;">
+      <span class="badge badge-blue">{{ project.get_category_display }}</span>
+      <span class="badge {% if project.status == 'active' %}badge-green{% else %}badge-gray{% endif %}">{{ project.get_status_display }}</span>
+    </div>
+    <h1 style="color:white; font-size:2rem; max-width:700px; line-height:1.3;">{{ project.title }}</h1>
+    <div style="display:flex; gap:1.5rem; margin-top:1rem; flex-wrap:wrap;">
+      <span style="color:#94a3b8;">📍 {{ project.location }}</span>
+      <span style="color:#94a3b8;">👥 {{ project.beneficiaries }} beneficiaries</span>
+      <span style="color:#94a3b8;">📅 Since {{ project.start_date|date:"d M Y" }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="detail-grid">
+    <div>
+      <!-- About -->
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="section-title">📖 About This Project</div>
+        <p style="color:#475569; line-height:1.8;">{{ project.description }}</p>
+      </div>
+
+      <!-- Milestones -->
+      {% if milestones %}
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="section-title">🎯 Project Milestones</div>
+        {% for m in milestones %}
+        <div class="milestone-item">
+          <div class="m-dot {% if m.is_completed %}done{% else %}pending{% endif %}">
+            {% if m.is_completed %}✓{% else %}{{ m.order }}{% endif %}
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:0.9rem;">{{ m.title }}</div>
+            {% if m.description %}<div style="color:#64748b; font-size:0.82rem; margin-top:2px;">{{ m.description }}</div>{% endif %}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:#0ea5e9; font-size:0.9rem;">₹{{ m.amount }}</div>
+            {% if m.is_completed %}<span class="badge badge-green" style="font-size:0.72rem;">✓ Done</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Proof Documents -->
+      {% if proofs %}
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="section-title">📸 Verified Proof Documents</div>
+        <div class="proof-grid">
+          {% for proof in proofs %}
+          <div class="proof-item">
+            <div style="font-weight:600; margin-bottom:4px;">{{ proof.title|truncatechars:35 }}</div>
+            <div style="color:#94a3b8; font-size:0.75rem; margin-bottom:8px;">{{ proof.uploaded_at|date:"d M Y" }}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-green">✓ Verified</span>
+              <a href="{{ proof.document.url }}" target="_blank" style="color:#0ea5e9; font-size:0.8rem;">View →</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recent Donations -->
+      {% if recent_donations %}
+      <div class="card">
+        <div class="section-title">💸 Recent Donors</div>
+        {% for donation in recent_donations %}
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+          <div>
+            <div style="font-weight:600; font-size:0.88rem;">
+              {% if donation.is_anonymous %}Anonymous Donor{% else %}{{ donation.donor.get_full_name|default:donation.donor.username }}{% endif %}
+            </div>
+            {% if donation.message %}<div style="color:#64748b; font-size:0.78rem; font-style:italic;">"{{ donation.message|truncatechars:60 }}"</div>{% endif %}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:#10b981;">₹{{ donation.amount }}</div>
+            <div style="color:#94a3b8; font-size:0.75rem;">{{ donation.created_at|date:"d M" }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- DONATE SIDEBAR -->
+    <div>
+      <div class="donate-card">
+        <div style="margin-bottom:1.25rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-weight:700; color:#0ea5e9; font-size:1.3rem;">₹{{ project.raised_amount }}</span>
+            <span style="color:#94a3b8; font-size:0.88rem; align-self:flex-end;">of ₹{{ project.target_amount }}</span>
+          </div>
+          <div class="progress-bar" style="height:10px; margin-bottom:8px;">
+            <div class="progress-fill" style="width:{{ project.progress_percent }}%"></div>
+          </div>
+          <div style="font-size:0.82rem; color:#64748b;">{{ project.progress_percent }}% funded · {{ project.beneficiaries }} beneficiaries helped</div>
+        </div>
+
+        {% if user.is_authenticated and project.status == 'active' %}
+        <form method="POST" action="{% url 'donate' project.pk %}">
+          {% csrf_token %}
+          <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Quick Donate</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <button type="button" class="amount-btn" onclick="setAmount(500)">₹500</button>
+            <button type="button" class="amount-btn" onclick="setAmount(1000)">₹1,000</button>
+            <button type="button" class="amount-btn" onclick="setAmount(2500)">₹2,500</button>
+            <button type="button" class="amount-btn" onclick="setAmount(5000)">₹5,000</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Custom Amount (₹)</label>
+            <input id="amount-input" name="amount" type="number" min="10" step="10" class="form-control" placeholder="Enter amount" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message (Optional)</label>
+            <textarea name="message" class="form-control" rows="2" placeholder="A message of support..."></textarea>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; margin-bottom:1rem; cursor:pointer;">
+            <input type="checkbox" name="is_anonymous"> Donate anonymously
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px; font-size:1rem;">
+            💙 Donate Now
+          </button>
+        </form>
+        {% elif not user.is_authenticated %}
+        <div style="text-align:center; padding:1rem 0;">
+          <p style="color:#64748b; margin-bottom:1rem; font-size:0.9rem;">Login to donate to this project</p>
+          <a href="{% url 'login' %}" class="btn btn-primary" style="width:100%; justify-content:center;">Login to Donate</a>
+        </div>
+        {% else %}
+        <div class="badge badge-gray" style="display:block; text-align:center; padding:10px;">This project is not currently accepting donations.</div>
+        {% endif %}
+
+        <div style="margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid #e2e8f0;">
+          <div style="font-size:0.82rem; color:#64748b; display:flex; flex-direction:column; gap:6px;">
+            <div>🔐 Funds secured by smart contract</div>
+            <div>✅ AI + human verified proofs</div>
+            <div>🗳️ DAO-governed fund release</div>
+            <div>📁 Documents stored on IPFS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

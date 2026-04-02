@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+{% block title %}Create Relief Project – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-page { max-width:720px; margin:2rem auto; padding:0 2rem; }
+.form-section { background:white; border:1px solid #e2e8f0; border-radius:18px; padding:2rem; margin-bottom:1.5rem; }
+.form-section-title { font-size:1.1rem; font-weight:700; margin-bottom:1.5rem; padding-bottom:0.75rem; border-bottom:2px solid #f1f5f9; display:flex; align-items:center; gap:8px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>📋 Create Relief Project</h1>
+    <p>Submit a new disaster relief project for community review</p>
+  </div>
+</div>
+
+<div class="form-page">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-section">
+      <div class="form-section-title">📌 Basic Information</div>
+      <div class="form-group">
+        <label class="form-label">Project Title *</label>
+        <input name="title" type="text" class="form-control" placeholder="e.g. Kerala Flood Relief – Wayanad District 2024" required value="{{ form.title.value|default:'' }}">
+        {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" class="form-control" rows="4" placeholder="Describe the disaster, affected area, and how funds will be used..." required>{{ form.description.value|default:'' }}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Disaster Category *</label>
+          <select name="category" class="form-control" required>
+            <option value="">-- Select Category --</option>
+            <option value="flood">🌊 Flood</option>
+            <option value="earthquake">🏔️ Earthquake</option>
+            <option value="cyclone">🌀 Cyclone</option>
+            <option value="drought">☀️ Drought</option>
+            <option value="fire">🔥 Wildfire</option>
+            <option value="other">🌍 Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location *</label>
+          <input name="location" type="text" class="form-control" placeholder="e.g. Wayanad, Kerala" required value="{{ form.location.value|default:'' }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">💰 Funding Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Target Amount (₹) *</label>
+          <input name="target_amount" type="number" min="1000" step="1000" class="form-control" placeholder="500000" required value="{{ form.target_amount.value|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimated Beneficiaries *</label>
+          <input name="beneficiaries" type="number" min="1" class="form-control" placeholder="e.g. 500" required value="{{ form.beneficiaries.value|default:'' }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Date *</label>
+          <input name="start_date" type="date" class="form-control" required value="{{ form.start_date.value|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date</label>
+          <input name="end_date" type="date" class="form-control" value="{{ form.end_date.value|default:'' }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">🖼️ Cover Image</div>
+      <div class="form-group">
+        <label class="form-label">Project Cover Image (Optional)</label>
+        <input name="cover_image" type="file" class="form-control" accept="image/*">
+        <div class="form-hint">Upload a relevant image of the disaster/affected area</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:1rem; justify-content:flex-end;">
+      <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-green btn-lg">Submit Project for Review →</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

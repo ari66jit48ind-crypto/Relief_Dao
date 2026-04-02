@@ -1,0 +1,112 @@
+{% extends 'core/base.html' %}
+{% block title %}Register – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-page { min-height:calc(100vh - 130px); display:flex; align-items:center; justify-content:center; padding:2rem; }
+.auth-card { background:white; border:1px solid #e2e8f0; border-radius:20px; padding:2.5rem; width:100%; max-width:540px; box-shadow:0 20px 60px rgba(0,0,0,0.08); }
+.auth-logo { text-align:center; margin-bottom:2rem; }
+.auth-logo .icon { width:56px; height:56px; background:linear-gradient(135deg,#0ea5e9,#10b981); border-radius:16px; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; margin-bottom:0.75rem; }
+.role-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+.role-option { border:2px solid #e2e8f0; border-radius:12px; padding:12px; cursor:pointer; transition:all 0.2s; }
+.role-option:hover { border-color:#0ea5e9; background:#f0f9ff; }
+.role-option input[type=radio] { display:none; }
+.role-option.selected { border-color:#0ea5e9; background:#eff6ff; }
+.role-option .r-icon { font-size:1.5rem; }
+.role-option .r-name { font-weight:600; font-size:0.88rem; margin-top:4px; }
+.role-option .r-desc { font-size:0.76rem; color:#64748b; margin-top:2px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+</style>
+<script>
+function selectRole(el, value) {
+  document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input[type=radio]').checked = true;
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon">🌊</div>
+      <h2 style="font-size:1.6rem;">Join ReliefDAO</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin-top:0.4rem;">Create your account and start making a difference</p>
+    </div>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name *</label>
+          <input name="first_name" type="text" class="form-control" placeholder="First name" required value="{{ form.first_name.value|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name *</label>
+          <input name="last_name" type="text" class="form-control" placeholder="Last name" required value="{{ form.last_name.value|default:'' }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username *</label>
+        <input name="username" type="text" class="form-control" placeholder="Choose a username" required value="{{ form.username.value|default:'' }}">
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input name="email" type="email" class="form-control" placeholder="your@email.com" required value="{{ form.email.value|default:'' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Choose Your Role *</label>
+        <div class="role-options">
+          <label class="role-option" onclick="selectRole(this, 'donor')">
+            <input type="radio" name="role" value="donor" checked>
+            <div class="r-icon">💙</div>
+            <div class="r-name">Donor</div>
+            <div class="r-desc">Donate & track impact</div>
+          </label>
+          <label class="role-option" onclick="selectRole(this, 'ngo')">
+            <input type="radio" name="role" value="ngo">
+            <div class="r-icon">🤝</div>
+            <div class="r-name">NGO Worker</div>
+            <div class="r-desc">Manage relief projects</div>
+          </label>
+          <label class="role-option" onclick="selectRole(this, 'validator')">
+            <input type="radio" name="role" value="validator">
+            <div class="r-icon">🔍</div>
+            <div class="r-name">Validator</div>
+            <div class="r-desc">Verify proof documents</div>
+          </label>
+          <label class="role-option" onclick="selectRole(this, 'community')">
+            <input type="radio" name="role" value="community">
+            <div class="r-icon">🗳️</div>
+            <div class="r-name">DAO Member</div>
+            <div class="r-desc">Community governance</div>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organization (Optional)</label>
+        <input name="organization" type="text" class="form-control" placeholder="NGO or organization name">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input name="password1" type="password" class="form-control" placeholder="Create password" required>
+          {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input name="password2" type="password" class="form-control" placeholder="Repeat password" required>
+          {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px; font-size:1rem;">
+        Create Account & Join 🚀
+      </button>
+    </form>
+    <p style="text-align:center; color:#64748b; font-size:0.9rem; margin-top:1.5rem;">
+      Already have an account? <a href="{% url 'login' %}" style="color:#0ea5e9; font-weight:600;">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

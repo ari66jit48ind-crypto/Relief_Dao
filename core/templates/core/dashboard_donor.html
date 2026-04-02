@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+{% block title %}Donor Dashboard – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header { background:linear-gradient(135deg,#0f172a,#0c4a6e); padding:2rem 0; }
+.dash-header h1 { color:white; font-size:1.6rem; }
+.dash-header p { color:#94a3b8; margin-top:4px; }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+.s-card { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:1.4rem 1.5rem; }
+.s-label { color:#64748b; font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.s-val { font-family:'Sora',sans-serif; font-size:2rem; font-weight:700; margin-top:4px; }
+.s-icon { font-size:1.5rem; float:right; margin-top:-2rem; }
+.content-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.section-title { font-size:1.05rem; font-weight:700; margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
+.donation-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #f1f5f9; }
+.donation-item:last-child { border-bottom:none; }
+.proj-mini { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:8px; text-decoration:none; color:inherit; transition:all 0.2s; }
+.proj-mini:hover { border-color:#0ea5e9; background:#f0f9ff; }
+.proj-mini .emoji { font-size:1.5rem; width:36px; text-align:center; }
+.proj-mini .info { flex:1; }
+.proj-mini .info .name { font-weight:600; font-size:0.88rem; }
+.proj-mini .info .loc { color:#94a3b8; font-size:0.78rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <h1>👋 Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+    <p>Your donor dashboard — track donations and discover relief projects</p>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="stats-row">
+    <div class="s-card">
+      <div class="s-icon">💰</div>
+      <div class="s-label">Total Donated</div>
+      <div class="s-val" style="color:#0ea5e9;">₹{{ total_donated }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-icon">📋</div>
+      <div class="s-label">Donations Made</div>
+      <div class="s-val" style="color:#10b981;">{{ my_donations.count }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-icon">🗳️</div>
+      <div class="s-label">Active Proposals</div>
+      <div class="s-val" style="color:#8b5cf6;">{{ recent_votes.count }}</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- My Donations -->
+    <div class="card">
+      <div class="section-title">💸 My Recent Donations</div>
+      {% if my_donations %}
+        {% for d in my_donations %}
+        <div class="donation-item">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">{{ d.project.title|truncatechars:35 }}</div>
+            <div style="color:#94a3b8; font-size:0.78rem;">{{ d.created_at|date:"d M Y" }}</div>
+          </div>
+          <span class="badge badge-green">₹{{ d.amount }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">💸</div>
+          <p>No donations yet.<br>Start by donating to a project below!</p>
+          <a href="{% url 'project_list' %}" class="btn btn-primary btn-sm" style="margin-top:1rem;">Browse Projects</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Active Projects -->
+    <div class="card">
+      <div class="section-title">🌍 Active Relief Projects</div>
+      {% for project in active_projects %}
+      <a href="{% url 'project_detail' project.pk %}" class="proj-mini">
+        <div class="emoji">
+          {% if project.category == 'flood' %}🌊{% elif project.category == 'earthquake' %}🏔️{% elif project.category == 'cyclone' %}🌀{% else %}🌍{% endif %}
+        </div>
+        <div class="info">
+          <div class="name">{{ project.title|truncatechars:40 }}</div>
+          <div class="loc">📍 {{ project.location }}</div>
+          <div style="margin-top:4px;"><div class="progress-bar" style="height:4px;"><div class="progress-fill" style="width:{{ project.progress_percent }}%;"></div></div></div>
+        </div>
+        <span class="badge badge-blue">{{ project.progress_percent }}%</span>
+      </a>
+      {% empty %}
+        <div class="empty-state"><p>No active projects at the moment.</p></div>
+      {% endfor %}
+      <a href="{% url 'project_list' %}" class="btn btn-outline btn-sm" style="margin-top:1rem;">View All Projects →</a>
+    </div>
+
+    <!-- DAO Votes -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="section-title">🗳️ Active DAO Proposals — Your Vote Matters</div>
+      {% for proposal in recent_votes %}
+      <div style="border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem; margin-bottom:1rem;">
+        <div style="display:flex; align-items:start; justify-content:space-between; gap:1rem;">
+          <div style="flex:1;">
+            <div style="font-weight:700;">{{ proposal.title }}</div>
+            <div style="color:#64748b; font-size:0.85rem; margin-top:4px;">{{ proposal.description|truncatechars:100 }}</div>
+            <div style="display:flex; gap:1rem; margin-top:10px; font-size:0.82rem;">
+              <span style="color:#10b981;">✓ Yes: {{ proposal.votes_yes }}</span>
+              <span style="color:#ef4444;">✗ No: {{ proposal.votes_no }}</span>
+              <span style="color:#94a3b8;">Expires: {{ proposal.expires_at|date:"d M" }}</span>
+            </div>
+          </div>
+          <form method="POST" action="{% url 'vote_proposal' proposal.pk %}" style="display:flex; gap:8px;">
+            {% csrf_token %}
+            <button name="vote_choice" value="yes" class="btn btn-green btn-sm">✓ Approve</button>
+            <button name="vote_choice" value="no" class="btn btn-danger btn-sm">✗ Reject</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+        <div class="empty-state"><p>No active proposals right now.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

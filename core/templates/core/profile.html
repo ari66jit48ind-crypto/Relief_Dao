@@ -1,0 +1,66 @@
+{% extends 'core/base.html' %}
+{% block title %}My Profile – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-page { max-width:640px; margin:2rem auto; padding:0 2rem; }
+.profile-header { background:white; border:1px solid #e2e8f0; border-radius:18px; padding:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:1.5rem; }
+.avatar-circle { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,#0ea5e9,#10b981); display:flex; align-items:center; justify-content:center; font-size:2rem; color:white; font-weight:700; flex-shrink:0; }
+.form-section { background:white; border:1px solid #e2e8f0; border-radius:18px; padding:2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>👤 My Profile</h1>
+    <p>Manage your ReliefDAO account settings</p>
+  </div>
+</div>
+
+<div class="form-page">
+  <div class="profile-header">
+    <div class="avatar-circle">{{ request.user.first_name.0|default:request.user.username.0|upper }}</div>
+    <div>
+      <div style="font-size:1.3rem; font-weight:700;">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div style="color:#64748b; margin-top:4px;">@{{ request.user.username }}</div>
+      <div style="margin-top:8px;">
+        <span class="role-pill role-{{ profile.role }}">{{ profile.get_role_display }}</span>
+        {% if profile.is_verified %}<span class="badge badge-green" style="margin-left:6px;">✓ Verified</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-section">
+      <div style="font-size:1.05rem; font-weight:700; margin-bottom:1.5rem; padding-bottom:0.75rem; border-bottom:2px solid #f1f5f9;">Update Profile</div>
+      <div class="form-group">
+        <label class="form-label">Organization</label>
+        <input name="organization" type="text" class="form-control" value="{{ profile.organization }}" placeholder="Your organization name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input name="phone" type="tel" class="form-control" value="{{ profile.phone }}" placeholder="+91 9876543210">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        <textarea name="bio" class="form-control" rows="3" placeholder="Tell the community about yourself...">{{ profile.bio }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Wallet Address (MetaMask)</label>
+        <input name="wallet_address" type="text" class="form-control" value="{{ profile.wallet_address }}" placeholder="0x...">
+        <div class="form-hint">Your Ethereum wallet for on-chain transactions</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Profile Photo</label>
+        <input name="avatar" type="file" class="form-control" accept="image/*">
+      </div>
+      <div style="display:flex; gap:1rem; justify-content:flex-end;">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Changes →</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

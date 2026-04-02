@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ReliefDAO – Transparent Disaster Relief{% endblock %}</title>
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0ea5e9;
+  --primary-dark: #0284c7;
+  --accent: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg: #f0f9ff;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(14,165,233,0.06);
+  --shadow-lg: 0 4px 6px rgba(0,0,0,0.04), 0 20px 60px rgba(14,165,233,0.12);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+h1,h2,h3,h4 { font-family: 'Sora', sans-serif; }
+
+/* NAV */
+.navbar {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  padding: 0 2rem;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: 'Sora', sans-serif;
+  font-weight: 700; font-size: 1.4rem; color: var(--primary);
+  text-decoration: none; display: flex; align-items: center; gap: 8px;
+}
+.nav-logo .logo-icon {
+  width: 36px; height: 36px; background: linear-gradient(135deg, #0ea5e9, #10b981);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1rem;
+}
+.nav-links { display: flex; align-items: center; gap: 0.5rem; }
+.nav-links a {
+  padding: 8px 16px; border-radius: 8px; text-decoration: none;
+  color: var(--text2); font-weight: 500; font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.nav-links a:hover { background: var(--surface2); color: var(--primary); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: 10px; font-weight: 600;
+  font-size: 0.9rem; text-decoration: none; cursor: pointer;
+  border: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(14,165,233,0.35); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-outline:hover { background: #eff6ff; }
+.btn-green { background: var(--accent); color: white; }
+.btn-green:hover { background: #059669; transform: translateY(-1px); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-sm { padding: 7px 14px; font-size: 0.82rem; border-radius: 8px; }
+.btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: 12px; }
+
+/* MESSAGES */
+.messages-container { max-width: 1200px; margin: 1rem auto; padding: 0 2rem; }
+.alert {
+  padding: 12px 18px; border-radius: 10px; margin-bottom: 8px;
+  font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px;
+}
+.alert-success { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+.alert-warning { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+
+/* CARDS */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
+}
+.card-hover:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); transition: all 0.25s; }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 10px;
+  border-radius: 100px; font-size: 0.75rem; font-weight: 600;
+}
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-yellow { background: #fef9c3; color: #854d0e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+/* PROGRESS */
+.progress-bar { background: #e2e8f0; border-radius: 100px; height: 8px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 1s ease; }
+
+/* FORMS */
+.form-group { margin-bottom: 1.2rem; }
+.form-label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; color: var(--text2); }
+.form-control {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+  border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+  background: var(--surface); color: var(--text); transition: border 0.2s;
+  outline: none;
+}
+.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14,165,233,0.1); }
+.form-control::placeholder { color: var(--text3); }
+select.form-control { cursor: pointer; }
+.form-error { color: var(--danger); font-size: 0.82rem; margin-top: 4px; }
+.form-hint { color: var(--text3); font-size: 0.82rem; margin-top: 4px; }
+
+/* STATS */
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem; text-align: center;
+}
+.stat-number { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 700; color: var(--primary); }
+.stat-label { color: var(--text2); font-size: 0.85rem; margin-top: 4px; }
+
+/* TABLES */
+.table-container { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); background: var(--surface2); }
+td { padding: 12px 16px; border-top: 1px solid var(--border); }
+tr:hover td { background: var(--surface2); }
+
+/* LAYOUT */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+.section { padding: 3rem 0; }
+
+/* PAGE HEADER */
+.page-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  padding: 2.5rem 0; margin-bottom: 2rem;
+}
+.page-header h1 { color: white; font-size: 1.8rem; }
+.page-header p { color: #94a3b8; margin-top: 0.5rem; }
+
+/* SIDEBAR LAYOUT */
+.layout-2col { display: grid; grid-template-columns: 260px 1fr; gap: 2rem; align-items: start; }
+.sidebar { position: sticky; top: 80px; }
+.sidebar-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.sidebar-nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px; text-decoration: none; color: var(--text2);
+  font-weight: 500; font-size: 0.9rem; border-bottom: 1px solid var(--border);
+  transition: all 0.15s;
+}
+.sidebar-nav a:last-child { border-bottom: none; }
+.sidebar-nav a:hover, .sidebar-nav a.active { background: #eff6ff; color: var(--primary); }
+.sidebar-nav a .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 3rem 2rem; color: var(--text3); }
+.empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-state p { margin-top: 0.5rem; font-size: 0.9rem; }
+
+/* ROLE PILLS */
+.role-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 100px; font-size: 0.82rem; font-weight: 600; }
+.role-donor { background: #dbeafe; color: #1e40af; }
+.role-ngo { background: #dcfce7; color: #166534; }
+.role-validator { background: #fef9c3; color: #854d0e; }
+.role-community { background: #ede9fe; color: #5b21b6; }
+.role-admin { background: #fee2e2; color: #991b1b; }
+
+/* FOOTER */
+footer {
+  background: #0f172a; color: #94a3b8; padding: 3rem 0 2rem;
+  margin-top: 4rem;
+}
+footer .footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+footer .footer-brand { color: white; font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+footer .footer-copy { border-top: 1px solid #1e293b; margin-top: 2rem; padding-top: 1.5rem; font-size: 0.85rem; text-align: center; }
+
+@media (max-width: 768px) {
+  .layout-2col { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .nav-links .nav-hide { display: none; }
+}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{% url 'home' %}" class="nav-logo">
+      <div class="logo-icon">🌊</div>
+      ReliefDAO
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'project_list' %}" class="nav-hide">Projects</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'profile' %}" class="nav-hide">Profile</a>
+        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Join Free</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="footer-inner">
+    <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem;">
+      <div>
+        <div class="footer-brand">🌊 ReliefDAO</div>
+        <p style="font-size:0.88rem; line-height:1.7; margin-top:0.75rem;">
+          Transparent, blockchain-powered disaster relief. Every rupee tracked, every proof verified, every decision voted by the community.
+        </p>
+      </div>
+      <div>
+        <p style="color:white; font-weight:600; margin-bottom:1rem; font-size:0.9rem;">Platform</p>
+        <p style="margin-bottom:0.5rem;"><a href="{% url 'project_list' %}" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">Active Projects</a></p>
+        <p style="margin-bottom:0.5rem;"><a href="{% url 'register' %}" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">Join as Donor</a></p>
+        <p><a href="{% url 'register' %}" style="color:#94a3b8; text-decoration:none; font-size:0.88rem;">Register NGO</a></p>
+      </div>
+      <div>
+        <p style="color:white; font-weight:600; margin-bottom:1rem; font-size:0.9rem;">Tech Stack</p>
+        <p style="font-size:0.82rem; margin-bottom:0.4rem;">⛓ Ethereum / Polygon</p>
+        <p style="font-size:0.82rem; margin-bottom:0.4rem;">📁 IPFS Storage</p>
+        <p style="font-size:0.82rem; margin-bottom:0.4rem;">🤖 AI Verification</p>
+        <p style="font-size:0.82rem;">🗳 DAO Governance</p>
+      </div>
+    </div>
+    <div class="footer-copy">
+      Built with ❤️ for disaster relief transparency · ReliefDAO © 2024 · Powered by Django + Ethereum
+    </div>
+  </div>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

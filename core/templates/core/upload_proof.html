@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% block title %}Upload Proof – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-page { max-width:640px; margin:2rem auto; padding:0 2rem; }
+.form-section { background:white; border:1px solid #e2e8f0; border-radius:18px; padding:2rem; }
+.form-section-title { font-size:1.1rem; font-weight:700; margin-bottom:1.5rem; padding-bottom:0.75rem; border-bottom:2px solid #f1f5f9; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>📸 Upload Proof Document</h1>
+    <p>For: <strong style="color:#38bdf8;">{{ project.title }}</strong></p>
+  </div>
+</div>
+
+<div class="form-page">
+  <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:1rem 1.25rem; margin-bottom:1.5rem; font-size:0.88rem; color:#92400e;">
+    ⚠️ <strong>Important:</strong> All uploaded documents will be reviewed by validators and AI. Submit only authentic, recent proof from the disaster location.
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-section">
+      <div class="form-section-title">📄 Proof Details</div>
+      <div class="form-group">
+        <label class="form-label">Document Title *</label>
+        <input name="title" type="text" class="form-control" placeholder="e.g. Flood damage - Village Kalpetta - 15 Nov 2024" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document / Photo *</label>
+        <input name="document" type="file" class="form-control" required accept="image/*,.pdf,.doc,.docx">
+        <div class="form-hint">Accepted: Photos (JPG, PNG), PDF, Word documents</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">GPS Latitude (Optional)</label>
+          <input name="gps_lat" type="number" step="any" class="form-control" placeholder="e.g. 11.7074">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GPS Longitude (Optional)</label>
+          <input name="gps_lng" type="number" step="any" class="form-control" placeholder="e.g. 76.0159">
+        </div>
+      </div>
+      <div class="form-hint" style="margin-top:4px;">📍 GPS coordinates help validators verify the location</div>
+      <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:1.5rem;">
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-green btn-lg">Upload Proof →</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

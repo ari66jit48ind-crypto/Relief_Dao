@@ -1,0 +1,88 @@
+{% extends 'core/base.html' %}
+{% block title %}NGO Dashboard – ReliefDAO{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-header { background:linear-gradient(135deg,#064e3b,#0f766e); padding:2rem 0; }
+.dash-header h1 { color:white; font-size:1.6rem; }
+.dash-header p { color:#99f6e4; margin-top:4px; }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+.s-card { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:1.4rem 1.5rem; }
+.s-label { color:#64748b; font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+.s-val { font-family:'Sora',sans-serif; font-size:2rem; font-weight:700; margin-top:4px; }
+.project-row { border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem; margin-bottom:1rem; transition:all 0.2s; }
+.project-row:hover { border-color:#10b981; box-shadow:0 4px 12px rgba(16,185,129,0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <h1>🤝 NGO Dashboard</h1>
+        <p>Manage your relief projects and upload proof documents</p>
+      </div>
+      <a href="{% url 'create_project' %}" class="btn btn-green">+ Create New Project</a>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="stats-row">
+    <div class="s-card">
+      <div class="s-label">Total Raised</div>
+      <div class="s-val" style="color:#10b981;">₹{{ total_raised }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">My Projects</div>
+      <div class="s-val" style="color:#0ea5e9;">{{ my_projects.count }}</div>
+    </div>
+    <div class="s-card">
+      <div class="s-label">Pending Proofs</div>
+      <div class="s-val" style="color:#f59e0b;">{{ pending_proofs }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+      <div class="section-title" style="margin:0;">📋 My Relief Projects</div>
+    </div>
+    {% for project in my_projects %}
+    <div class="project-row">
+      <div style="display:flex; align-items:start; justify-content:space-between; gap:1rem;">
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="font-weight:700;">{{ project.title }}</span>
+            <span class="badge {% if project.status == 'active' %}badge-green{% elif project.status == 'pending' %}badge-yellow{% else %}badge-gray{% endif %}">
+              {{ project.get_status_display }}
+            </span>
+          </div>
+          <div style="color:#64748b; font-size:0.85rem; margin-bottom:10px;">📍 {{ project.location }} · {{ project.get_category_display }}</div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="flex:1; max-width:300px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+                <span style="font-weight:600; color:#10b981;">₹{{ project.raised_amount }}</span>
+                <span style="color:#94a3b8;">of ₹{{ project.target_amount }}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:{{ project.progress_percent }}%"></div></div>
+            </div>
+            <span style="font-size:0.82rem; color:#64748b;">{{ project.progress_percent }}% funded</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline btn-sm">View</a>
+          <a href="{% url 'upload_proof' project.pk %}" class="btn btn-green btn-sm">📸 Upload Proof</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      <p>No projects yet. Create your first relief project!</p>
+      <a href="{% url 'create_project' %}" class="btn btn-green" style="margin-top:1rem;">+ Create Project</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
